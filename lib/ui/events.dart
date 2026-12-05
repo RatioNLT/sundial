@@ -1,4 +1,5 @@
 // Sundial — 固定事件管理（按周循环）
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 import '../model.dart';

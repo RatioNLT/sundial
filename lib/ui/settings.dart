@@ -125,7 +125,6 @@ class SettingsPage extends StatelessWidget {
               title: Text('时间流逝线', style: TextStyle(color: p.ink, fontSize: 13.5)),
               subtitle: Text('过去的时段虚化，线下正常显示',
                   style: TextStyle(color: p.inkMuted, fontSize: 11)),
-              activeColor: p.accent,
               dense: true,
             ),
           ]),
@@ -284,14 +283,18 @@ Future<void> showUnitSheet(BuildContext context, AppController c, Palette p) {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final u in TimeUnit.values)
-            RadioListTile<TimeUnit>(
-              value: u,
-              groupValue: c.settings.unit,
-              activeColor: p.accent,
+            ListTile(
+              leading: Icon(
+                c.settings.unit == u
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                size: 19,
+                color: c.settings.unit == u ? p.accent : p.inkMuted,
+              ),
               title: Text(u.label, style: TextStyle(color: p.ink, fontSize: 13.5)),
               subtitle: Text(u.hint, style: TextStyle(color: p.inkMuted, fontSize: 11)),
-              onChanged: (v) {
-                if (v != null) c.setUnit(v);
+              onTap: () {
+                c.setUnit(u);
                 Navigator.pop(ctx);
               },
             ),

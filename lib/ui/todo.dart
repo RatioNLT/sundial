@@ -279,7 +279,7 @@ class _MarkdownTodoPageState extends State<MarkdownTodoPage> {
   /// 极简行内 Markdown：**粗体** / `代码` / *斜体*
   Widget _inline(String text) {
     final spans = <TextSpan>[];
-    final pattern = RegExp(r'\*\*(.+?)\*\*|`(.+?)`|(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)');
+    final pattern = RegExp(r'\*\*(.+?)\*\*|`(.+?)`');
     var last = 0;
     for (final m in pattern.allMatches(text)) {
       if (m.start > last) {
@@ -298,10 +298,6 @@ class _MarkdownTodoPageState extends State<MarkdownTodoPage> {
             backgroundColor: p.surfaceAlt,
           ),
         ));
-      } else if (m.group(3) != null) {
-        spans.add(TextSpan(
-            text: m.group(3),
-            style: const TextStyle(fontStyle: FontStyle.italic)));
       }
       last = m.end;
     }

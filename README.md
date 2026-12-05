@@ -34,20 +34,31 @@ Flutter 单代码库，响应式适配手机 / 平板；桌面端延后。
 
 ## 跑起来
 
+### 最快：GitHub Codespaces（推荐，自带 Flutter + Android SDK）
+
+1. 推到 GitHub，仓库页 → **Code → Codespaces → Create codespace**
+2. 等 `tool/bootstrap.sh` 自动跑完（生成 android/ web/ 工程、拉依赖、analyze、逻辑自检）
+3. 出包：
+
 ```bash
-flutter pub get
-
-# 浏览器里看（最快，平板/手机浏览器都能开）
-flutter run -d chrome --web-port 8080
-flutter build web --release     # 产物在 build/web
-
-# Android 真机
-flutter build apk --release     # 需要 JDK 17 + Android SDK
+flutter build apk --release        # build/app/outputs/flutter-apk/app-release.apk
+flutter build web --release        # build/web
+flutter run -d web-server --web-port 8080   # 端口 8080 会自动转发预览
 ```
 
-Android 首次构建需要 `flutter doctor` 全绿。本项目在手机端（无 JDK 的 proot 环境）只验证过 Web 构建。
+`app-release.apk` 下载到手机装即可。第一次 Gradle 构建约 5–10 分钟。
 
----
+### 本地
+
+```bash
+flutter pub get
+flutter run -d chrome              # 或 -d <设备 id>
+flutter analyze && flutter test
+```
+
+需要 Flutter 3.9+ / Dart 3.9+。iOS 未适配。
+
+> ⚠️ **x86_64 才可构建**：Flutter 未提供 Linux arm64 版 SDK，Android SDK 的 `aapt2` 也只有 x64。在 arm64 手机（Termux/proot）里只能跑 `dart tool/logic_check.dart` 做逻辑自检，不能编译。
 
 ## 界面逻辑
 
@@ -100,6 +111,9 @@ lib/
     settings.dart        设置页
 docs/
   ANDROID_MONITOR.md     前台应用监测的权限方案与实现说明
+tool/
+  bootstrap.sh           Codespaces 一键初始化
+  logic_check.dart       纯 Dart 逻辑自检
 ```
 
 ---
@@ -118,8 +132,9 @@ docs/
 ## 开发
 
 ```bash
-flutter analyze     # 静态检查
-flutter test        # 单测（时间计算部分）
+dart tool/logic_check.dart   # 纯 Dart 逻辑自检，28 项断言，不依赖 Flutter
+flutter analyze              # 静态检查
+flutter test                 # widget / 单元测试
 ```
 
 提交前请保持 `flutter analyze` 无 issue。代码风格遵循 `flutter_lints`。

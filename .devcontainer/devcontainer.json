@@ -1,0 +1,15 @@
+{
+  "name": "sundial · Flutter",
+  "image": "ghcr.io/cirruslabs/flutter:stable",
+  "postCreateCommand": "bash tool/bootstrap.sh",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["Dart-Code.dart-code", "Dart-Code.flutter"]
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "sundial web", "onAutoForward": "openPreview" }
+  }
+}

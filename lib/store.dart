@@ -1,57 +1,22 @@
 // Sundial — 持久化与全局状态
 // 存储：shared_preferences 保存日程/设置；待办用单个 .md 文件（移动端沙盒），Web 端降级到 localStorage。
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'model.dart';
+import 'storage/md_backend.dart';
 
 const _kSchedule = 'sundial.schedule.v1';
 const _kSettings = 'sundial.settings.v1';
-const _kTodoWeb = 'sundial.todo.md';
 
+/// 待办 Markdown 的唯一入口（移动端写文件，Web 端写 localStorage）。
 class MdFile {
-  /// 待办 Markdown 文件位置；Web 端为 localStorage 键。
-  static Future<String> path() async {
-    final dir = await getApplicationSupportDirectory();
-    return '${dir.path}/todo.md';
-  }
-
-  static Future<String> read() async {
-    if (kIsWeb) {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_kTodoWeb) ?? _defaultMd;
-    }
-    final f = File(await path());
-    if (!await f.exists()) {
-      await f.writeAsString(_defaultMd);
-      return _defaultMd;
-    }
-    return f.readAsString();
-  }
-
-  static Future<void> write(String content) async {
-    if (kIsWeb) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kTodoWeb, content);
-      return;
-    }
-    final f = File(await path());
-    await f.writeAsString(content);
-  }
-
-  static const _defaultMd = '''
-# 待办
-
-- [ ] 把「写作业」拖到周六上午
-- [ ] 周末读完《xxx》第三章
-- [x] 睡前把手机放远一点
-
-> 这一页是单个 Markdown 文件，随便写。
-''';
+  static Future<String> path() => MdBackend.path();
+  static Future<String> read() => MdBackend.read();
+  static Future<void> write(String content) => MdBackend.write(content);
+  static Future<void> clear() => MdBackend.clear();
 }
 
 class AppController extends ChangeNotifier {
@@ -253,15 +218,10 @@ class AppController extends ChangeNotifier {
   Future<void> resetAll() async {
     schedule = seedSchedule();
     settings = AppSettings();
-    todoMd = await MdFile.read().then((v) => v).catchError((_) => '');
-    if (kIsWeb) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kTodoWeb);
-    } else {
-      try {
-        final f = File(await MdFile.path());
-        if (await f.exists()) await f.delete();
-      } catch (_) {}
+    try {
+      await MdFile.clear();
+    } catch (e) {
+      debugPrint('todo.md 清理失败: $e');
     }
     todoMd = await MdFile.read();
     _changed();
