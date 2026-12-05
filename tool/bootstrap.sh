@@ -14,6 +14,9 @@ if [ ! -d android ] || [ ! -d web ]; then
   [ -f test/widget_test.dart ] && rm -f test/widget_test.dart || true
 fi
 
+echo "== 注入原生监测代码"
+bash tool/patch_android.sh
+
 echo "== pub get"
 flutter pub get
 

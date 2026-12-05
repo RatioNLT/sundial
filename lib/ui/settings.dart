@@ -6,6 +6,7 @@ import '../model.dart';
 import '../store.dart';
 import '../theme.dart';
 import 'events.dart';
+import 'monitor.dart';
 import 'todo.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -177,6 +178,19 @@ class SettingsPage extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                     builder: (_) => MarkdownTodoPage(c: c, palette: p)),
+              ),
+            ),
+          ]),
+          _Section(palette: p, title: '应用监测', children: [
+            _Tile(
+              palette: p,
+              title: '前台应用记录',
+              subtitle: '只记录包名与时间，可导出 Raw JSON',
+              trailing: const Icon(Icons.chevron_right, size: 18),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => MonitorPage(palette: p)),
               ),
             ),
           ]),

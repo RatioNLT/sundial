@@ -38,14 +38,14 @@ MVP 先做 L1，L2 保留服务骨架，L3/L4 只在文档中标注，不阻塞�
 - [x] `lib/usage/usage_monitor.dart` — Dart 侧桥接（MethodChannel `dev.sundial/usage`）
 - [x] `android/.../UsageBridge.kt` — L1 查询 + 权限检查 + 跳转设置页
 - [x] `android/.../SundialAccessibilityService.kt` — L2 事件流（可选开关）
-- [ ] 设置页里的「应用监测」入口与授权引导
+- [x] 设置页里的「应用监测」入口、授权引导与 24h 统计
 - [ ] 每日聚合视图（按小时堆叠，叠加到时间轴）
 
 ## 已知限制
 
 - `queryEvents` 在部分 ROM 上会话粒度较粗，需用 `queryUsageStats` 的 `totalTimeInForeground` 校验。
 - 无障碍服务在系统杀后台时会被关掉，需要引导用户加白名单。
-- 未在真机验证过：本项目当前构建环境无 JDK / Android SDK，Kotlin 代码仅做静态自检。
+- 未在真机验证过：Kotlin 通过 GitHub Actions 编译通过，但运行时行为（各家 ROM 差异）仍需真机确认。
 
 ## 隐私
 

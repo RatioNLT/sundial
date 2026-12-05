@@ -31,6 +31,9 @@ jobs:
             rm -f test/widget_test.dart
           fi
 
+      - name: 注入原生监测代码
+        run: bash tool/patch_android.sh
+
       - name: 依赖
         run: flutter pub get
 
