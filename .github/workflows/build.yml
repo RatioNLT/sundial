@@ -31,8 +31,32 @@ jobs:
             rm -f test/widget_test.dart
           fi
 
-      - name: 注入原生监测代码
+      - name: 注入原生代码与签名配置
         run: bash tool/patch_android.sh
+
+      - name: 写入签名密钥
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_B64}" ]; then
+            echo "::warning::未配置 KEYSTORE_BASE64，release 包将使用 debug 签名，仅供测试，不可分发。"
+            exit 0
+          fi
+          if [ -z "${STORE_PASSWORD}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
+            echo "::error::签名密钥不完整：需要 KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD"
+            exit 1
+          fi
+          printf '%s' "${KEYSTORE_B64}" | base64 -d > android/app/sundial-release.jks
+          cat > android/key.properties <<EOF
+          storeFile=sundial-release.jks
+          storePassword=${STORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+          echo "签名配置已写入（keystore $(stat -c %s android/app/sundial-release.jks) 字节）"
 
       - name: 依赖
         run: flutter pub get
@@ -48,6 +72,18 @@ jobs:
 
       - name: 构建 APK
         run: flutter build apk --release
+
+      - name: 校验签名
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          BT="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          echo "build-tools: ${BT}"
+          "${BT}/apksigner" verify --print-certs "${APK}" | head -8
+          if [ -f android/key.properties ]; then
+            "${BT}/apksigner" verify "${APK}" >/dev/null && echo "✅ 正式签名校验通过"
+          else
+            echo "⚠️ debug 签名包（未配置密钥）"
+          fi
 
       - name: 构建 Web
         run: flutter build web --release

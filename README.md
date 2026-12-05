@@ -48,6 +48,8 @@ flutter run -d web-server --web-port 8080   # 端口 8080 会自动转发预览
 
 `app-release.apk` 下载到手机装即可。第一次 Gradle 构建约 5–10 分钟。
 
+**签名**：配好 `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` 四个 secret 后，CI 自动改用你的正式签名，并在构建日志里打印证书指纹；没配则回落到 debug 签名（仅供测试）。详见 [docs/SIGNING.md](docs/SIGNING.md)。
+
 ### 本地
 
 ```bash
@@ -111,6 +113,7 @@ lib/
     settings.dart        设置页
 docs/
   ANDROID_MONITOR.md     前台应用监测的权限方案与实现说明
+  SIGNING.md             正式签名：生成密钥、配置 Secrets、轮换
 tool/
   bootstrap.sh           Codespaces 一键初始化
   logic_check.dart       纯 Dart 逻辑自检

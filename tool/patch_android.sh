@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 把 platform/android/ 里的原生代码与清单改动打进了 flutter create 生成的 android/ 工程。
-# 幂等：重复执行不会重复插入。
+# 把 platform/android/ 的原生代码 + 签名配置打进 flutter create 生成的 android/ 工程。
+# 幂等：可重复执行。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,7 +14,7 @@ cp "$SRC"/kotlin/dev/sundial/*.kt "$DST/kotlin/dev/sundial/"
 cp "$SRC"/res/xml/sundial_accessibility_service.xml "$DST/res/xml/"
 
 python3 - <<'PY'
-import pathlib, re
+import pathlib, re, sys
 
 main = pathlib.Path('android/app/src/main')
 manifest_p = main / 'AndroidManifest.xml'
@@ -23,7 +23,8 @@ s = manifest_p.read_text()
 if 'xmlns:tools' not in s:
     s = s.replace(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android"',
-        '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:tools="http://schemas.android.com/tools"',
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        '    xmlns:tools="http://schemas.android.com/tools"',
         1)
 
 if 'PACKAGE_USAGE_STATS' not in s:
@@ -57,9 +58,9 @@ if strings_p.exists():
     t = strings_p.read_text()
     if 'accessibility_service_label' not in t:
         add = ('    <string name="accessibility_service_label">日晷 · 前台记录</string>\n'
-               '    <string name="accessibility_service_description">仅记录当前前台应用的包名，用于统计时间去向；不读取屏幕内容与通知正文。</string>\n')
-        t = t.replace('</resources>', add + '</resources>')
-        strings_p.write_text(t)
+               '    <string name="accessibility_service_description">仅记录当前前台应用的包名，'
+               '用于统计时间去向；不读取屏幕内容与通知正文。</string>\n')
+        strings_p.write_text(t.replace('</resources>', add + '</resources>'))
 else:
     strings_p.write_text('''<?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -68,7 +69,83 @@ else:
 </resources>
 ''')
 
-print('android patch ok')
+# ---------------- 签名配置 ----------------
+# 有 android/key.properties 时用正式签名，否则回落到 debug 签名（本地开发不受影响）。
+KTS_SIGNING = '''    signingConfigs {
+        create("release") {
+            val keyProps = java.util.Properties()
+            val keyPropsFile = rootProject.file("key.properties")
+            if (keyPropsFile.exists()) {
+                keyProps.load(java.io.FileInputStream(keyPropsFile))
+            }
+            storeFile = keyProps.getProperty("storeFile")?.let { file(it) }
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
+'''
+
+GROOVY_SIGNING = '''    signingConfigs {
+        release {
+            def keyProps = new Properties()
+            def keyPropsFile = rootProject.file('key.properties')
+            if (keyPropsFile.exists()) {
+                keyProps.load(new FileInputStream(keyPropsFile))
+            }
+            if (keyProps.getProperty('storeFile')) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+'''
+
+def patch_gradle(path):
+    src = path.read_text()
+    if 'signingConfigs' in src and 'keyProperties' in src:
+        return 'already'
+
+    is_kts = path.suffix == '.kts'
+    signing = KTS_SIGNING if is_kts else GROOVY_SIGNING
+
+    if is_kts:
+        pattern = re.compile(r'^(\s*)signingConfig = signingConfigs\.getByName\("debug"\)', re.M)
+        replace = ('\\1signingConfig = if (rootProject.file("key.properties").exists())\n'
+                   '\\1    signingConfigs.getByName("release") else signingConfigs.getByName("debug")')
+    else:
+        pattern = re.compile(r'^(\s*)signingConfig signingConfigs\.debug', re.M)
+        replace = ("\\1signingConfig rootProject.file('key.properties').exists()\n"
+                   "\\1    ? signingConfigs.release : signingConfigs.debug")
+
+    new, n = pattern.subn(replace, src, count=1)
+    if n != 1:
+        raise SystemExit(
+            '!! 找不到 buildTypes.release 里的 debug 签名锚点，Gradle 模板可能变了：'
+            f'{path}\n   请手动检查该文件。')
+
+    if '    buildTypes {' not in new:
+        raise SystemExit(f'!! {path} 中找不到 buildTypes 块')
+
+    new = new.replace('    buildTypes {', signing + '    buildTypes {', 1)
+    path.write_text(new)
+    return 'patched'
+
+gradle = None
+for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
+    p = pathlib.Path(name)
+    if p.exists():
+        gradle = p
+        break
+
+if gradle is None:
+    raise SystemExit('!! 找不到 android/app/build.gradle(.kts)')
+
+print('gradle 签名配置:', patch_gradle(gradle), gradle)
 PY
 
-echo "原生监测代码已注入 android/"
+echo "android patch 完成（原生代码 + 签名配置）"
