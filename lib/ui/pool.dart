@@ -35,7 +35,7 @@ class PoolPanel extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, compact ? 8 : 14, 10, 6),
+          padding: EdgeInsets.fromLTRB(16, compact ? 8 : 14, 10, 6),
           child: Row(
             children: [
               if (compact)
@@ -291,7 +291,7 @@ class _TaskTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        Text('${task.estimate} 分钟',
+                        Text('\$task.estimate 分钟',
                             style: TextStyle(color: p.inkMuted, fontSize: 10.5)),
                         if (task.priority > 0) ...[
                           const SizedBox(width: 7),

@@ -208,7 +208,7 @@ class Task {
 class Placement {
   final String id;
   final String taskId;
-  final DateTime day;
+  DateTime day; // 可拖动改日期
   int start;
   int duration;
 

@@ -1,4 +1,4 @@
-// ignore_for_file: avoid_print
+// ignore_for_file: avoid_print, avoid_relative_lib_imports
 // 纯 Dart 逻辑自检（不依赖 Flutter，可在任何装了 dart 的机器上跑）
 //   dart run tool/logic_check.dart
 import '../lib/model.dart';

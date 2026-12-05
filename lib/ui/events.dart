@@ -1,5 +1,4 @@
 // Sundial — 固定事件管理（按周循环）
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 import '../model.dart';
@@ -67,9 +66,12 @@ class _EventTile extends StatelessWidget {
   String get _days {
     if (event.weekdays.length == 7) return '每天';
     if (event.weekdays.length == 5 &&
-        event.weekdays.containsAll({1, 2, 3, 4, 5})) return '工作日';
-    if (event.weekdays.length == 2 &&
-        event.weekdays.containsAll({6, 7})) return '周末';
+        event.weekdays.containsAll({1, 2, 3, 4, 5})) {
+      return '工作日';
+    }
+    if (event.weekdays.length == 2 && event.weekdays.containsAll({6, 7})) {
+      return '周末';
+    }
     final ds = event.weekdays.toList()..sort();
     return ds.map((d) => '周${weekdayLabel(d)}').join(' ');
   }
