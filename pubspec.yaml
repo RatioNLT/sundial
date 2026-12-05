@@ -1,0 +1,21 @@
+name: sundial
+description: "Sundial 日晷 — 固定作息 × 灵活任务的周时间轴，看得见时间流逝。"
+publish_to: "none"
+version: 0.1.0-rc.1+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+  path_provider: ^2.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
