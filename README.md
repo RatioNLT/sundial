@@ -23,7 +23,7 @@ Flutter 单代码库，响应式适配手机 / 平板；桌面端延后。
 | 倒计时：假期剩余 + 今日剩余可支配，6 种单位 | ✅ |
 | Markdown 待办（单个 `.md`，勾选 + 纯文本编辑） | ✅ |
 | 数据导出 JSON | ✅ |
-| 前台应用监测（Android） | 🚧 权限方案 + Dart 桥已就绪，原生采集待接入（见 `docs/ANDROID_MONITOR.md`）|
+| 前台应用监测（Android） | ✅ UsageStats 采集 + 无障碍服务 + Raw JSON 导出（随 CI 编译，运行待真机验证）|
 
 <!-- 截图占位：替换为实际截图后删除本注释
 ![手机端](docs/shot-phone.png)
@@ -87,7 +87,7 @@ flutter analyze && flutter test
 | 日程（固定事件 / 任务 / 排期）| `shared_preferences` → `sundial.schedule.v1` |
 | 设置（主题 / 单位 / 列数 / 假期结束日）| `shared_preferences` → `sundial.settings.v1` |
 | 待办 | 应用沙盒 `todo.md` 单文件（Web 端降级到 `localStorage`） |
-| 前台应用原始记录 | 预留：`raw_usage.json`（Android 专属） |
+| 前台应用原始记录 | 现查现导（`queryEvents`），不落盘；导出走剪贴板 |
 
 所有数据本地，无账号、无网络请求。
 
@@ -120,7 +120,8 @@ tool/
 
 ## 路线图
 
-- [ ] 前台应用监测落地（UsageStatsManager → 无障碍 → Shizuku → Root 四级降级）
+- [x] 前台应用监测 L1（UsageStatsManager）+ L2 服务骨架
+- [ ] 监测数据回填到时间轴（按小时叠加「实际使用」）
 - [ ] 固定事件拖拽改时间、块边缘拉伸改时长
 - [ ] 时间轴缩放（每小时高度可调）、「跳到当前时间」
 - [ ] 统计页：预估 vs 实际、看板热力
