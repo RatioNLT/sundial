@@ -114,6 +114,7 @@ lib/
 docs/
   ANDROID_MONITOR.md     前台应用监测的权限方案与实现说明
   SIGNING.md             正式签名：生成密钥、配置 Secrets、轮换
+  SIGNING_STATUS.md      签名交接备忘：当前状态、口令位置、踩过的坑
 tool/
   bootstrap.sh           Codespaces 一键初始化
   logic_check.dart       纯 Dart 逻辑自检
