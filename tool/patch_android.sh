@@ -73,15 +73,19 @@ else:
 # 有 android/key.properties 时用正式签名，否则回落到 debug 签名（本地开发不受影响）。
 KTS_SIGNING = '''    signingConfigs {
         create("release") {
-            val keyProps = java.util.Properties()
+            // 脚本里 java{} 扩展会遮蔽 java.util，因此用顶部 import 的类名
+            val keyProps = Properties()
             val keyPropsFile = rootProject.file("key.properties")
             if (keyPropsFile.exists()) {
-                keyProps.load(java.io.FileInputStream(keyPropsFile))
+                FileInputStream(keyPropsFile).use { keyProps.load(it) }
             }
-            storeFile = keyProps.getProperty("storeFile")?.let { file(it) }
-            storePassword = keyProps.getProperty("storePassword")
-            keyAlias = keyProps.getProperty("keyAlias")
-            keyPassword = keyProps.getProperty("keyPassword")
+            val sf = keyProps.getProperty("storeFile")
+            if (sf != null) {
+                storeFile = file(sf)
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
         }
     }
 
@@ -114,6 +118,9 @@ def patch_gradle(path):
     signing = KTS_SIGNING if is_kts else GROOVY_SIGNING
 
     if is_kts:
+        if 'import java.util.Properties' not in src:
+            src = ('import java.io.FileInputStream\n'
+                   'import java.util.Properties\n\n') + src
         pattern = re.compile(r'^(\s*)signingConfig = signingConfigs\.getByName\("debug"\)', re.M)
         replace = ('\\1signingConfig = if (rootProject.file("key.properties").exists())\n'
                    '\\1    signingConfigs.getByName("release") else signingConfigs.getByName("debug")')
